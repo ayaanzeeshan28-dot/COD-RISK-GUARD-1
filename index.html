@@ -1,0 +1,338 @@
+# COD Risk Guard<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COD Risk Guard</title>
+  <style>
+    :root {
+      --bg: #0c0a14;
+      --card: rgba(255, 255, 255, 0.045);
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f3f1ff;
+      --muted: #9b95b5;
+      --accent: #6c8cff;
+      --accent2: #a855f7;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(108, 140, 255, 0.18), transparent 40%),
+        radial-gradient(circle at 80% 10%, rgba(168, 85, 247, 0.16), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      padding: 20px 14px 40px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 14px; }
+
+    .header { text-align: center; padding: 10px 0 6px; }
+    .badge-top {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 600; letter-spacing: 0.4px;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(108, 140, 255, 0.14); border: 1px solid rgba(108, 140, 255, 0.35);
+      color: #c7d5ff; margin-bottom: 10px;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+    h1 {
+      font-size: 26px; font-weight: 700;
+      background: linear-gradient(90deg, #ffffff, #8ab4ff);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .subtitle { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      backdrop-filter: blur(12px);
+    }
+
+    .label { font-size: 12px; color: var(--muted); margin-bottom: 6px; display: block; }
+    input, select {
+      width: 100%; padding: 12px 13px; border-radius: 11px;
+      background: rgba(0, 0, 0, 0.35); border: 1px solid var(--border);
+      color: var(--text); font-size: 15px; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+
+    button {
+      width: 100%; padding: 11px 12px; border-radius: 11px; border: 1px solid transparent;
+      font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      color: #fff; margin-top: 10px;
+    }
+    .btn-ok { background: rgba(34, 197, 94, 0.14); border-color: rgba(34, 197, 94, 0.35); color: #86efac; }
+    .btn-danger { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.35); color: #fca5a5; }
+    .btn-ghost { background: transparent; border-color: var(--border); color: var(--muted); margin-top: 8px; font-size: 12px; padding: 8px; }
+
+    .verdict { display: none; flex-direction: column; gap: 10px; }
+    .verdict.show { display: flex; }
+
+    .verdict-head { display: flex; justify-content: space-between; align-items: center; }
+    .phone-masked { font-size: 16px; font-weight: 700; letter-spacing: 0.4px; }
+
+    .pill {
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      text-transform: uppercase; letter-spacing: 0.4px;
+    }
+    .pill.NEW { background: rgba(108, 140, 255, 0.15); color: #b4c8ff; border: 1px solid rgba(108, 140, 255, 0.35); }
+    .pill.TRUSTED { background: rgba(34, 197, 94, 0.15); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .pill.WATCHLIST { background: rgba(245, 158, 11, 0.15); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .pill.HIGH_RISK { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+
+    .bar-wrap { height: 8px; background: rgba(255, 255, 255, 0.08); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; width: 0%; transition: width 0.25s ease; background: var(--accent); }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+    .stat-box { background: rgba(0, 0, 0, 0.25); border: 1px solid var(--border); border-radius: 10px; padding: 8px 6px; }
+    .stat-val { font-size: 16px; font-weight: 700; }
+    .stat-lbl { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+    .action-banner {
+      font-size: 13px; font-weight: 600; text-align: center;
+      padding: 9px 10px; border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border);
+    }
+
+    .list-title { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between; }
+    .flagged-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      cursor: pointer;
+    }
+    .flagged-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .flagged-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .empty { font-size: 13px; color: var(--muted); text-align: center; padding: 10px 0; }
+    .error { font-size: 12px; color: #fca5a5; margin-top: 6px; min-height: 16px; }
+    .footer { text-align: center; font-size: 11px; color: var(--muted); margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="badge-top"><span class="dot"></span> Anti-Fraud Shield • PF Project</div>
+      <h1>COD Risk Guard</h1>
+      <p class="subtitle">Check fake & repeat-cancel restaurant orders</p>
+    </div>
+
+    <div class="card">
+      <label class="label" for="phoneInput">Customer Phone Number (03XXXXXXXXX)</label>
+      <input id="phoneInput" type="tel" placeholder="e.g. 03001234567" autocomplete="off" />
+      <div id="errMsg" class="error"></div>
+      <button class="btn-primary" onclick="checkRisk()">Check Order Risk</button>
+    </div>
+
+    <div id="verdictCard" class="card verdict">
+      <div class="verdict-head">
+        <span id="vPhone" class="phone-masked">0300****567</span>
+        <span id="vStatus" class="pill NEW">NEW</span>
+      </div>
+
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:5px;">
+          <span>Risk Score</span>
+          <span id="vScore">0/100</span>
+        </div>
+        <div class="bar-wrap"><div id="vBar" class="bar-fill"></div></div>
+      </div>
+
+      <div class="stats">
+        <div class="stat-box"><div id="vTotal" class="stat-val">0</div><div class="stat-lbl">Total</div></div>
+        <div class="stat-box"><div id="vDone" class="stat-val">0</div><div class="stat-lbl">Completed</div></div>
+        <div class="stat-box"><div id="vCanc" class="stat-val">0</div><div class="stat-lbl">Cancelled</div></div>
+      </div>
+
+      <div id="vAction" class="action-banner">New Number — Standard COD</div>
+
+      <div>
+        <label class="label" for="reasonInput">Cancel Reason (if recording cancel)</label>
+        <select id="reasonInput">
+          <option value="fake_cod">Fake COD / Phone Off</option>
+          <option value="wrong_address">Wrong Address</option>
+          <option value="refused_at_door">Refused at Door</option>
+          <option value="late_cancel">Last-Minute Cancel</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <button class="btn-ok" onclick="recordOutcome(true)">+ Completed</button>
+        <button class="btn-danger" onclick="recordOutcome(false)">+ Cancelled</button>
+      </div>
+      <button class="btn-ghost" onclick="resetCurrent()">Manual Reset Record</button>
+    </div>
+
+    <div class="card">
+      <div class="list-title">
+        <span>Flagged Customers</span>
+        <span id="flaggedCount">0</span>
+      </div>
+      <div id="flaggedList"></div>
+    </div>
+
+    <div class="footer">Data saved locally in browser • Built for PF / Restaurant Ops</div>
+  </div>
+
+  <script>
+    const DB_KEY = "cod_risk_guard_db_v1";
+    let db = JSON.parse(localStorage.getItem(DB_KEY) || "{}");
+    let currentPhone = "";
+
+    function saveDB() {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+    }
+
+    function normalizePhone(raw) {
+      let digits = raw.replace(/\D/g, "");
+      if (digits.length === 12 && digits.startsWith("92")) {
+        digits = "0" + digits.slice(2);
+      }
+      return digits;
+    }
+
+    function isValidPhone(phone) {
+      return phone.length === 11 && phone.startsWith("03");
+    }
+
+    function maskPhone(phone) {
+      if (phone.length < 7) return phone;
+      return phone.slice(0, 4) + "**" + phone.slice(-3);
+    }
+
+    function recalc(rec) {
+      if (rec.total <= 0) {
+        rec.score = 0;
+        rec.status = "NEW";
+        return;
+      }
+      const ratio = rec.cancelled / rec.total;
+      let score = rec.cancelled * 35 + Math.floor(ratio * 40) - rec.completed * 8;
+      rec.score = Math.max(0, Math.min(100, score));
+
+      if (rec.cancelled >= 2 || (rec.total >= 2 && ratio > 0.5)) {
+        rec.status = "HIGH_RISK";
+      } else if (rec.cancelled === 1 || rec.score >= 35) {
+        rec.status = "WATCHLIST";
+      } else {
+        rec.status = "TRUSTED";
+      }
+    }
+
+    function getAdvice(status) {
+      if (status === "HIGH_RISK") return "HIGH RISK — Advance Payment Required";
+      if (status === "WATCHLIST") return "WATCHLIST — Call Confirmation Required";
+      if (status === "TRUSTED") return "TRUSTED — Standard COD Allowed";
+      return "New Number — Standard COD";
+    }
+
+    function renderVerdict(phone) {
+      currentPhone = phone;
+      const rec = db[phone] || { total: 0, completed: 0, cancelled: 0, score: 0, status: "NEW", reason: "NONE" };
+      document.getElementById("verdictCard").classList.add("show");
+      document.getElementById("vPhone").textContent = maskPhone(phone);
+      const pill = document.getElementById("vStatus");
+      pill.textContent = rec.status;
+      pill.className = "pill " + rec.status;
+
+      document.getElementById("vScore").textContent = rec.score + "/100";
+      const bar = document.getElementById("vBar");
+      bar.style.width = rec.score + "%";
+      bar.style.background =
+        rec.status === "HIGH_RISK" ? "var(--danger)" :
+        rec.status === "WATCHLIST" ? "var(--warn)" :
+        rec.status === "TRUSTED" ? "var(--ok)" : "var(--accent)";
+
+      document.getElementById("vTotal").textContent = rec.total;
+      document.getElementById("vDone").textContent = rec.completed;
+      document.getElementById("vCanc").textContent = rec.cancelled;
+      document.getElementById("vAction").textContent = getAdvice(rec.status);
+    }
+
+    function renderFlagged() {
+      const container = document.getElementById("flaggedList");
+      const items = Object.entries(db)
+        .filter(([, r]) => r.status === "HIGH_RISK" || r.status === "WATCHLIST")
+        .sort((a, b) => b[1].score - a[1].score);
+
+      document.getElementById("flaggedCount").textContent = items.length;
+      if (!items.length) {
+        container.innerHTML = '<div class="empty">No flagged customers yet.</div>';
+        return;
+      }
+
+      container.innerHTML = items.map(([phone, r]) => `
+        <div class="flagged-item" onclick="loadFromList('${phone}')">
+          <div>
+            <div style="font-size:14px;font-weight:600;">${maskPhone(phone)}</div>
+            <div class="flagged-sub">Cancelled ${r.cancelled}/${r.total} • ${r.reason}</div>
+          </div>
+          <span class="pill ${r.status}">${r.status}</span>
+        </div>
+      `).join("");
+    }
+
+    function loadFromList(phone) {
+      document.getElementById("phoneInput").value = phone;
+      document.getElementById("errMsg").textContent = "";
+      renderVerdict(phone);
+    }
+
+    function checkRisk() {
+      const raw = document.getElementById("phoneInput").value;
+      const phone = normalizePhone(raw);
+      const err = document.getElementById("errMsg");
+      if (!isValidPhone(phone)) {
+        err.textContent = "Invalid number. Enter 11 digits starting with 03.";
+        return;
+      }
+      err.textContent = "";
+      renderVerdict(phone);
+    }
+
+    function recordOutcome(completed) {
+      if (!currentPhone) return;
+      if (!db[currentPhone]) {
+        db[currentPhone] = { total: 0, completed: 0, cancelled: 0, score: 0, status: "NEW", reason: "NONE" };
+      }
+      const rec = db[currentPhone];
+      rec.total += 1;
+      if (completed) {
+        rec.completed += 1;
+      } else {
+        rec.cancelled += 1;
+        rec.reason = document.getElementById("reasonInput").value;
+      }
+      recalc(rec);
+      saveDB();
+      renderVerdict(currentPhone);
+      renderFlagged();
+    }
+
+    function resetCurrent() {
+      if (!currentPhone) return;
+      delete db[currentPhone];
+      saveDB();
+      renderVerdict(currentPhone);
+      renderFlagged();
+    }
+
+    renderFlagged();
+  </script>
+</body>
+</html>
