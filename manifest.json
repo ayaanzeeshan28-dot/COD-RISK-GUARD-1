@@ -1,0 +1,20 @@
+{
+  "name": "COD Risk Guard",
+  "short_name": "Risk Guard",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0c0a14",
+  "theme_color": "#6c8cff",
+  "icons": [
+    {
+      "src": "https://via.placeholder.com/192/6c8cff/ffffff.png?text=RG",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://via.placeholder.com/512/6c8cff/ffffff.png?text=RG",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
