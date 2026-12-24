@@ -23,7 +23,15 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    
+html, body {
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+}
 
+button, input, select, .card, .flagged-item {
+  touch-action: manipulation;
+}
     body {
       min-height: 100vh;
       background:
