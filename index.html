@@ -6,6 +6,7 @@
   <title>COD Risk Guard</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#6c8cff" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <style>
     :root {
@@ -37,6 +38,8 @@
 
     .wrap { width: 100%; max-width: 720px; }
 
+    .hero { text-align: center; margin-bottom: 22px; }
+
     .badge {
       display: inline-flex;
       align-items: center;
@@ -48,8 +51,6 @@
       font-size: 13px;
       margin: 0 auto 14px;
     }
-
-    .hero { text-align: center; margin-bottom: 22px; }
 
     .dot {
       width: 8px;
@@ -75,6 +76,7 @@
       background: var(--card);
       border: 1px solid var(--border);
       backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-radius: 18px;
       padding: 20px;
       margin-bottom: 16px;
@@ -107,7 +109,11 @@
       cursor: pointer;
       color: #fff;
       background: linear-gradient(135deg, var(--accent), var(--accent2));
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
     }
+
+    button:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(108, 140, 255, 0.25); }
+    button:active { transform: scale(0.96); }
 
     .btn-ok { background: linear-gradient(135deg, #16a34a, var(--ok)); }
     .btn-danger { background: linear-gradient(135deg, #b91c1c, var(--danger)); }
@@ -187,276 +193,11 @@
       border: 1px solid var(--border);
       margin-top: 8px;
       font-size: 14px;
+      cursor: pointer;
     }
 
     .footer-note { text-align: center; color: var(--muted); font-size: 12px; margin-top: 14px; }
 
     /* Smooth Animations & Micro-Interactions */
     @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(14px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    @keyframes pulseDot {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
-      50% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
-    }
-
-    @keyframes dangerGlow {
-      0%, 100% {
-        box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.4), 0 0 18px rgba(239, 68, 68, 0.14);
-      }
-      50% {
-        box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.85), 0 0 28px rgba(168, 85, 247, 0.22);
-      }
-    }
-
-    .dot { animation: pulseDot 2s infinite; }
-    .card, #verdictCard { animation: fadeSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
-    .high-risk-pulse { animation: fadeSlideUp 0.45s ease both, dangerGlow 2s infinite; }
-
-    button { transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease; }
-    button:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(108, 140, 255, 0.25); }
-    button:active { transform: scale(0.96); }
-
-    /* Toast Notification */
-    #toast {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: rgba(18, 22, 36, 0.95);
-      border: 1px solid rgba(108, 140, 255, 0.4);
-      color: var(--text);
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 13px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease, transform 0.25s ease;
-      z-index: 999;
-    }
-
-    #toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-  </style>
-</head>
-<body>
-  <div class="wrap">
-    <div class="hero">
-      <div class="badge"><span class="dot"></span> Anti-Fraud Shield • PF Project</div>
-      <h1>COD Risk Guard</h1>
-      <p class="subtitle">Check fake &amp; repeat-cancel restaurant orders</p>
-    </div>
-
-    <div class="card">
-      <label for="phoneInput">Customer Phone Number (03XXXXXXXXX)</label>
-      <div class="row">
-        <input id="phoneInput" type="tel" placeholder="e.g. 03001234567" autocomplete="off" />
-        <button id="checkBtn" type="button">Check Order Risk</button>
-      </div>
-    </div>
-
-    <div class="card" id="verdictCard" style="display: none;">
-      <div class="verdict-top">
-        <div>
-          <strong id="maskedPhone">0300***567</strong>
-          <div class="subtitle" id="scoreLabel">Risk Score: 0/100</div>
-        </div>
-        <span class="pill" id="statusPill">NEW</span>
-      </div>
-
-      <div class="meter"><div id="scoreBar"></div></div>
-
-      <div class="stats">
-        <div class="stat"><strong id="totalCount">0</strong><span>Total</span></div>
-        <div class="stat"><strong id="completedCount">0</strong><span>Completed</span></div>
-        <div class="stat"><strong id="cancelledCount">0</strong><span>Cancelled</span></div>
-      </div>
-
-      <div class="advice" id="adviceBox">New Number — Standard COD</div>
-
-      <label for="cancelReason">Cancel Reason (if recording cancel)</label>
-      <div class="row" style="margin-bottom: 12px;">
-        <select id="cancelReason">
-          <option value="Last-Minute Cancel">Last-Minute Cancel</option>
-          <option value="Unreachable / No Answer">Unreachable / No Answer</option>
-          <option value="Fake Address">Fake Address</option>
-          <option value="Rider Refusal">Rider Refusal</option>
-        </select>
-      </div>
-
-      <div class="row">
-        <button class="btn-ok" id="completeBtn" type="button">+ Completed</button>
-        <button class="btn-danger" id="cancelBtn" type="button">+ Cancelled</button>
-        <button class="btn-ghost" id="resetBtn" type="button">Manual Reset Record</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="verdict-top" style="margin-bottom: 4px;">
-        <strong>Flagged Customers</strong>
-        <span id="flaggedCount">0</span>
-      </div>
-      <div id="flaggedList"><p class="subtitle">No flagged customers yet.</p></div>
-    </div>
-
-    <p class="footer-note">Data saved locally in browser • Built for PF / Restaurant Ops</p>
-  </div>
-
-  <div id="toast"></div>
-
-  <script>
-    const STORAGE_KEY = "cod_risk_guard_records_v1";
-    let currentPhone = "";
-
-    function loadDB() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
-      catch { return {}; }
-    }
-
-    function saveDB(db) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-    }
-
-    function normalizePhone(raw) {
-      return (raw || "").replace(/[^\d]/g, "");
-    }
-
-    function maskPhone(phone) {
-      if (phone.length <= 6) return phone;
-      return phone.slice(0, 4) + "*" + phone.slice(-3);
-    }
-
-    function recalc(rec) {
-      if (rec.total <= 0) {
-        rec.score = 0;
-        rec.status = "NEW";
-        return;
-      }
-      const ratio = rec.cancelled / rec.total;
-      let score = rec.cancelled * 35 + Math.floor(ratio * 40) - rec.completed * 8;
-      rec.score = Math.max(0, Math.min(100, score));
-
-      if (rec.cancelled >= 2 || (rec.total >= 2 && ratio > 0.5)) {
-        rec.status = "HIGH_RISK";
-      } else if (rec.cancelled === 1 || rec.score >= 35) {
-        rec.status = "WATCHLIST";
-      } else {
-        rec.status = "TRUSTED";
-      }
-    }
-
-    function getAdvice(status) {
-      if (status === "HIGH_RISK") return "HIGH RISK — Advance Payment Required";
-      if (status === "WATCHLIST") return "WATCHLIST — Call Confirmation Required";
-      if (status === "TRUSTED") return "TRUSTED — Standard COD Allowed";
-      return "New Number — Standard COD";
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => t.classList.remove("show"), 2000);
-    }
-
-    function renderVerdict(phone) {
-      currentPhone = phone;
-      const db = loadDB();
-      const rec = db[phone] || { total: 0, completed: 0, cancelled: 0, score: 0, status: "NEW", reasons: [] };
-
-      const card = document.getElementById("verdictCard");
-      card.style.display = "block";
-      card.classList.toggle("high-risk-pulse", rec.status === "HIGH_RISK");
-
-      document.getElementById("maskedPhone").textContent = maskPhone(phone);
-      document.getElementById("scoreLabel").textContent = Risk Score: ${rec.score}/100;
-      document.getElementById("totalCount").textContent = rec.total;
-      document.getElementById("completedCount").textContent = rec.completed;
-      document.getElementById("cancelledCount").textContent = rec.cancelled;
-      document.getElementById("adviceBox").textContent = getAdvice(rec.status);
-
-      const pill = document.getElementById("statusPill");
-      pill.textContent = rec.status.replace("_", " ");
-      pill.className = pill ${rec.status};
-
-      const bar = document.getElementById("scoreBar");
-      requestAnimationFrame(() => { bar.style.width = ${rec.score}%; });
-
-      renderFlagged();
-    }
-
-    function renderFlagged() {
-      const db = loadDB();
-      const flagged = Object.entries(db)
-        .filter(([, r]) => r.status === "HIGH_RISK" || r.status === "WATCHLIST")
-        .sort((a, b) => b[1].score - a[1].score);
-
-      document.getElementById("flaggedCount").textContent = flagged.length;
-      const list = document.getElementById("flaggedList");
-
-      if (!flagged.length) {
-        list.innerHTML = <p class="subtitle">No flagged customers yet.</p>;
-        return;
-      }
-
-      list.innerHTML = flagged.map(([phone, r]) => `
-        <div class="flagged-item" onclick="renderVerdict('${phone}')" style="cursor:pointer;">
-          <span><strong>${maskPhone(phone)}</strong> • Score ${r.score}/100</span>
-          <span class="pill ${r.status}">${r.status.replace("_", " ")}</span>
-        </div>
-      `).join("");
-    }
-
-    function recordOutcome(type) {
-      if (!currentPhone) return;
-      const db = loadDB();
-      const rec = db[currentPhone] || { total: 0, completed: 0, cancelled: 0, score: 0, status: "NEW", reasons: [] };
-
-      rec.total += 1;
-      if (type === "completed") {
-        rec.completed += 1;
-      } else {
-        rec.cancelled += 1;
-        const reason = document.getElementById("cancelReason").value;
-        rec.reasons = rec.reasons || [];
-        rec.reasons.push(reason);
-      }
-
-      recalc(rec);
-      db[currentPhone] = rec;
-      saveDB(db);
-      renderVerdict(currentPhone);
-      showToast(type === "completed" ? "Completed order recorded" : "Cancellation recorded");
-    }
-
-    document.getElementById("checkBtn").addEventListener("click", () => {
-      const phone = normalizePhone(document.getElementById("phoneInput").value);
-      if (phone.length < 10) {
-        showToast("Enter a valid 03XXXXXXXXX number");
-        return;
-      }
-      renderVerdict(phone);
-      showToast("Risk checked");
-    });
-
-    document.getElementById("completeBtn").addEventListener("click", () => recordOutcome("completed"));
-    document.getElementById("cancelBtn").addEventListener("click", () => recordOutcome("cancelled"));
-
-    document.getElementById("resetBtn").addEventListener("click", () => {
-      if (!currentPhone) return;
-      const db = loadDB();
-      delete db[currentPhone];
-      saveDB(db);
-      renderVerdict(currentPhone);
-      showToast("Record reset");
-    });
-
-    renderFlagged();
-  </script>
-</body>
-</html>
+      from { opacity: 0
